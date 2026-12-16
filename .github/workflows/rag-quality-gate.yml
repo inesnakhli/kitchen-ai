@@ -1,0 +1,88 @@
+# LLM quality gate: on every change to the chatbot or its prompts, index the sample recipes with real
+# embeddings, answer the 12 eval questions with a real (tiny) model, fail if quality drops.
+# Runs on GitHub's runner, not on the laptop: ~5 min, models cached between runs.
+name: rag-quality-gate
+
+on:
+  push:
+    branches: [main]
+    paths: ["recipe-chat/**", ".github/workflows/rag-quality-gate.yml"]
+  pull_request:
+    paths: ["recipe-chat/**", ".github/workflows/rag-quality-gate.yml"]
+  workflow_dispatch:
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: recipes
+          POSTGRES_PASSWORD: recipes
+          POSTGRES_DB: recipes
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U recipes"
+          --health-interval 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://recipes:recipes@localhost:5432/recipes
+      OLLAMA_BASE_URL: http://localhost:11434
+      OLLAMA_MODELS: /home/runner/.ollama/models
+      GEN_MODEL: qwen2.5:0.5b   # smallest model that follows the citation instruction; 1.5b on the laptop
+    defaults:
+      run:
+        working-directory: recipe-chat
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: recipe-chat/pyproject.toml
+
+      - name: Cache Ollama models
+        uses: actions/cache@v4
+        with:
+          path: /home/runner/.ollama/models
+          key: ollama-${{ env.GEN_MODEL }}-nomic-embed-text
+
+      - name: Install and start Ollama
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          sudo systemctl stop ollama 2>/dev/null || true   # run it ourselves, with the cached models dir
+          nohup ollama serve > /tmp/ollama.log 2>&1 &
+          for _ in $(seq 1 30); do curl -sf localhost:11434/api/tags >/dev/null && break; sleep 1; done
+          ollama pull nomic-embed-text
+          ollama pull "$GEN_MODEL"
+
+      - run: pip install -e .
+      - run: python -m recipe_chat.ingest --markdown data/sample
+
+      - name: Quality gate
+        run: python eval/run_eval.py --min-hit 0.8 --min-keywords 0.5 --out eval-results.json
+
+      - name: Job summary
+        if: always()
+        run: |
+          [ -f eval-results.json ] || exit 0
+          python - >> "$GITHUB_STEP_SUMMARY" <<'EOF'
+          import json
+          r = json.load(open("eval-results.json"))
+          s = r["summary"]
+          print(f"### RAG quality gate ({s['gen_model']}, prompt {s['prompt_version']})")
+          print(f"hit@3 **{s['hit_at_k']}**, cited **{s['cited']}**, keywords **{s['keywords']}**, "
+                f"{s['mean_seconds']} s/question\n")
+          print("| question | rank | cited | keywords |\n|---|---|---|---|")
+          for row in r["rows"]:
+              print(f"| {row['question']} | {row['rank']} | {row['cited']} | {row['keywords']:.2f} |")
+          EOF
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rag-eval
+          path: recipe-chat/eval-results.json
+          if-no-files-found: ignore

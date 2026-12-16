@@ -1,0 +1,88 @@
+{
+  "uid": "llm-bench",
+  "title": "LLM bench",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": {"from": "now-1h", "to": "now"},
+  "tags": ["llm", "bench"],
+  "panels": [
+    {
+      "id": 1, "type": "stat", "title": "Progress",
+      "gridPos": {"x": 0, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "percentunit", "min": 0, "max": 1}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "value"},
+      "targets": [{"refId": "A", "expr": "max(bench_progress_ratio)", "instant": true}]
+    },
+    {
+      "id": 2, "type": "stat", "title": "Requests (ok / error)",
+      "gridPos": {"x": 4, "y": 0, "w": 8, "h": 4},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "textMode": "value_and_name"},
+      "targets": [{"refId": "A", "expr": "sum by (status) (bench_requests_total)", "legendFormat": "{{status}}", "instant": true}]
+    },
+    {
+      "id": 3, "type": "timeseries", "title": "Request latency p50 by target",
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "s"}, "overrides": []},
+      "targets": [{"refId": "A", "expr": "histogram_quantile(0.5, sum by (le, target) (rate(bench_request_seconds_bucket[2m])))", "legendFormat": "{{target}}"}]
+    },
+    {
+      "id": 4, "type": "bargauge", "title": "Decode speed (tokens/s, median)",
+      "gridPos": {"x": 0, "y": 4, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "none", "decimals": 1}, "overrides": []},
+      "options": {"orientation": "horizontal", "displayMode": "gradient", "reduceOptions": {"calcs": ["lastNotNull"]}},
+      "targets": [{"refId": "A", "expr": "max by (target) (bench_tokens_per_second)", "legendFormat": "{{target}}", "instant": true}]
+    },
+    {
+      "id": 5, "type": "bargauge", "title": "Quality (keyword score, 0-1)",
+      "gridPos": {"x": 0, "y": 12, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "percentunit", "min": 0, "max": 1}, "overrides": []},
+      "options": {"orientation": "horizontal", "displayMode": "gradient", "reduceOptions": {"calcs": ["lastNotNull"]}},
+      "targets": [{"refId": "A", "expr": "max by (target) (bench_quality_score)", "legendFormat": "{{target}}", "instant": true}]
+    },
+    {
+      "id": 6, "type": "bargauge", "title": "Time to first token (s, median)",
+      "gridPos": {"x": 12, "y": 8, "w": 12, "h": 6},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "s"}, "overrides": []},
+      "options": {"orientation": "horizontal", "displayMode": "gradient", "reduceOptions": {"calcs": ["lastNotNull"]}},
+      "targets": [{"refId": "A", "expr": "max by (target) (bench_ttft_seconds)", "legendFormat": "{{target}}", "instant": true}]
+    },
+    {
+      "id": 7, "type": "bargauge", "title": "Peak memory per target (MB)",
+      "gridPos": {"x": 12, "y": 14, "w": 12, "h": 6},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "decmbytes"}, "overrides": []},
+      "options": {"orientation": "horizontal", "displayMode": "gradient", "reduceOptions": {"calcs": ["lastNotNull"]}},
+      "targets": [{"refId": "A", "expr": "max by (target) (bench_memory_mb)", "legendFormat": "{{target}}", "instant": true}]
+    },
+    {
+      "id": 8, "type": "timeseries", "title": "Container memory (working set)",
+      "gridPos": {"x": 0, "y": 20, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "bytes"}, "overrides": []},
+      "targets": [{"refId": "A", "expr": "max by (container) (container_memory_working_set_bytes{namespace=\"llm-bench\", container=~\"ollama|llama-server\"})", "legendFormat": "{{container}}"}]
+    },
+    {
+      "id": 9, "type": "timeseries", "title": "Container CPU (cores)",
+      "gridPos": {"x": 12, "y": 20, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "none", "decimals": 2}, "overrides": []},
+      "targets": [{"refId": "A", "expr": "sum by (container) (rate(container_cpu_usage_seconds_total{namespace=\"llm-bench\", container=~\"ollama|llama-server\"}[1m]))", "legendFormat": "{{container}}"}]
+    },
+    {
+      "id": 10, "type": "timeseries", "title": "llama-server native metrics (tokens/s)",
+      "gridPos": {"x": 0, "y": 28, "w": 24, "h": 7},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "llamacpp:predicted_tokens_seconds", "legendFormat": "generation"},
+        {"refId": "B", "expr": "llamacpp:prompt_tokens_seconds", "legendFormat": "prompt processing"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+"""Local recipe RAG chatbot."""

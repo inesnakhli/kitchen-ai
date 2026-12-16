@@ -1,0 +1,42 @@
+# One benchmark run. Applied by scripts/run-bench.sh (Jobs are immutable, so it is deleted and recreated).
+# Targets and prompts come from the bench-config ConfigMap: edit bench/*.yaml, no image rebuild.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: llm-bench
+  namespace: llm-bench
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 10800
+  template:
+    metadata:
+      labels: {app: llm-bench}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9100"
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: bench
+          image: llmops-bench:local
+          imagePullPolicy: IfNotPresent   # imported with `k3d image import`
+          args:
+            - --targets=/config/targets.yaml
+            - --prompts=/config/prompts.yaml
+            - --metrics-port=9100
+            - --prometheus-url=http://prometheus:9090
+            - --hold=120
+            - --out=/tmp/results
+          env:
+            - name: POD_NAMESPACE
+              valueFrom: {fieldRef: {fieldPath: metadata.namespace}}
+          ports:
+            - {name: metrics, containerPort: 9100}
+          volumeMounts:
+            - {name: config, mountPath: /config}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {memory: 256Mi}
+      volumes:
+        - name: config
+          configMap: {name: bench-config}

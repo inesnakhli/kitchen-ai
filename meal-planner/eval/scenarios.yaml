@@ -1,0 +1,96 @@
+# 10 realistic fridge states. expires_in_days is relative to the eval date; omitted = does not expire.
+- id: s01
+  description: end of week, leftover veg
+  pantry:
+    - {name: chicken thighs, quantity: 600, unit: g, expires_in_days: 2}
+    - {name: courgette, quantity: 2, expires_in_days: 3}
+    - {name: feta, quantity: 200, unit: g, expires_in_days: 5}
+    - {name: cherry tomatoes, quantity: 250, unit: g, expires_in_days: 2}
+    - {name: rice, quantity: 1, unit: kg}
+    - {name: eggs, quantity: 6, expires_in_days: 10}
+    - {name: onion, quantity: 3}
+- id: s02
+  description: vegetarian, lots of greens
+  pantry:
+    - {name: spinach, quantity: 300, unit: g, expires_in_days: 2}
+    - {name: broccoli, quantity: 1, expires_in_days: 4}
+    - {name: chickpeas, quantity: 2, unit: can}
+    - {name: coconut milk, quantity: 1, unit: can}
+    - {name: lentils, quantity: 500, unit: g}
+    - {name: halloumi, quantity: 225, unit: g, expires_in_days: 6}
+    - {name: lemon, quantity: 2, expires_in_days: 8}
+- id: s03
+  description: after a big shop
+  pantry:
+    - {name: minced beef, quantity: 500, unit: g, expires_in_days: 2}
+    - {name: salmon fillets, quantity: 2, expires_in_days: 1}
+    - {name: potatoes, quantity: 1.5, unit: kg, expires_in_days: 20}
+    - {name: carrots, quantity: 6, expires_in_days: 12}
+    - {name: pasta, quantity: 500, unit: g}
+    - {name: canned tomatoes, quantity: 2, unit: can}
+    - {name: cheddar, quantity: 200, unit: g, expires_in_days: 14}
+    - {name: green beans, quantity: 300, unit: g, expires_in_days: 3}
+- id: s04
+  description: almost empty fridge
+  pantry:
+    - {name: eggs, quantity: 4, expires_in_days: 7}
+    - {name: pasta, quantity: 300, unit: g}
+    - {name: garlic, quantity: 1, unit: head}
+    - {name: parmesan, quantity: 80, unit: g, expires_in_days: 20}
+- id: s05
+  description: student budget
+  pantry:
+    - {name: rice, quantity: 2, unit: kg}
+    - {name: kidney beans, quantity: 2, unit: can}
+    - {name: frozen peas, quantity: 500, unit: g}
+    - {name: eggs, quantity: 12, expires_in_days: 9}
+    - {name: bell pepper, quantity: 2, expires_in_days: 4}
+    - {name: tortillas, quantity: 8, expires_in_days: 6}
+- id: s06
+  description: fish and seafood week
+  pantry:
+    - {name: cod fillets, quantity: 4, expires_in_days: 2}
+    - {name: prawns, quantity: 300, unit: g, expires_in_days: 1}
+    - {name: leek, quantity: 2, expires_in_days: 6}
+    - {name: cream, quantity: 200, unit: ml, expires_in_days: 4}
+    - {name: potatoes, quantity: 1, unit: kg, expires_in_days: 15}
+    - {name: lemon, quantity: 1, expires_in_days: 7}
+- id: s07
+  description: leftovers from a party
+  pantry:
+    - {name: roast chicken, quantity: 400, unit: g, expires_in_days: 2}
+    - {name: baguette, quantity: 1, expires_in_days: 1}
+    - {name: brie, quantity: 150, unit: g, expires_in_days: 3}
+    - {name: mixed salad, quantity: 200, unit: g, expires_in_days: 2}
+    - {name: avocado, quantity: 2, expires_in_days: 2}
+    - {name: sour cream, quantity: 150, unit: ml, expires_in_days: 5}
+- id: s08
+  description: autumn vegetables
+  pantry:
+    - {name: butternut squash, quantity: 1, expires_in_days: 14}
+    - {name: mushrooms, quantity: 250, unit: g, expires_in_days: 3}
+    - {name: sausages, quantity: 6, expires_in_days: 3}
+    - {name: kale, quantity: 200, unit: g, expires_in_days: 4}
+    - {name: risotto rice, quantity: 500, unit: g}
+    - {name: apples, quantity: 4, expires_in_days: 10}
+- id: s09
+  description: tofu and noodles
+  pantry:
+    - {name: tofu, quantity: 400, unit: g, expires_in_days: 5}
+    - {name: noodles, quantity: 400, unit: g}
+    - {name: pak choi, quantity: 2, expires_in_days: 3}
+    - {name: soy sauce, quantity: 1, unit: bottle}
+    - {name: ginger, quantity: 1, expires_in_days: 14}
+    - {name: spring onions, quantity: 1, unit: bunch, expires_in_days: 4}
+    - {name: carrots, quantity: 3, expires_in_days: 10}
+- id: s10
+  description: mixed, many items about to expire
+  pantry:
+    - {name: pork chops, quantity: 2, expires_in_days: 1}
+    - {name: yoghurt, quantity: 500, unit: g, expires_in_days: 2}
+    - {name: cucumber, quantity: 1, expires_in_days: 2}
+    - {name: aubergine, quantity: 1, expires_in_days: 3}
+    - {name: couscous, quantity: 500, unit: g}
+    - {name: mozzarella, quantity: 125, unit: g, expires_in_days: 2}
+    - {name: tomatoes, quantity: 4, expires_in_days: 3}
+    - {name: basil, quantity: 1, unit: pot, expires_in_days: 5}

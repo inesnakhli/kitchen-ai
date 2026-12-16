@@ -1,0 +1,9 @@
+[
+  {"name": "chicken thighs", "quantity": 600, "unit": "g", "expires_on": "2026-12-12"},
+  {"name": "courgette", "quantity": 2, "expires_on": "2026-12-13"},
+  {"name": "feta", "quantity": 200, "unit": "g", "expires_on": "2026-12-15"},
+  {"name": "cherry tomatoes", "quantity": 250, "unit": "g", "expires_on": "2026-12-12"},
+  {"name": "eggs", "quantity": 6, "expires_on": "2026-12-20"},
+  {"name": "rice", "quantity": 1, "unit": "kg"},
+  {"name": "onion", "quantity": 3}
+]

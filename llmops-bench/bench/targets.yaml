@@ -1,0 +1,27 @@
+# Benchmark matrix: 3 small models x 2 quantizations on Ollama, plus one model on llama.cpp's
+# llama-server to compare engines at equal model and quantization.
+# All fit a CPU-only, 8 GB RAM laptop. Expect ~30-45 min for the whole matrix on a 2016 Core i5.
+#
+# base_url uses in-cluster service names; outside k8s use --engine-url ollama=http://localhost:11434
+defaults:
+  max_tokens: 200
+  temperature: 0.0   # deterministic answers: quality differences come from the model, not sampling
+  repeats: 1
+
+targets:
+  - {name: qwen2.5-1.5b-q4-ollama, engine: ollama, base_url: "http://ollama:11434",
+     model: "qwen2.5:1.5b-instruct-q4_K_M", quant: Q4_K_M, family: qwen2.5-1.5b, container: ollama}
+  - {name: qwen2.5-1.5b-q8-ollama, engine: ollama, base_url: "http://ollama:11434",
+     model: "qwen2.5:1.5b-instruct-q8_0", quant: Q8_0, family: qwen2.5-1.5b, container: ollama}
+  - {name: llama3.2-1b-q4-ollama, engine: ollama, base_url: "http://ollama:11434",
+     model: "llama3.2:1b-instruct-q4_K_M", quant: Q4_K_M, family: llama3.2-1b, container: ollama}
+  - {name: llama3.2-1b-q8-ollama, engine: ollama, base_url: "http://ollama:11434",
+     model: "llama3.2:1b-instruct-q8_0", quant: Q8_0, family: llama3.2-1b, container: ollama}
+  - {name: gemma3-1b-q4-ollama, engine: ollama, base_url: "http://ollama:11434",
+     model: "gemma3:1b-it-q4_K_M", quant: Q4_K_M, family: gemma3-1b, container: ollama}
+  - {name: gemma3-1b-q8-ollama, engine: ollama, base_url: "http://ollama:11434",
+     model: "gemma3:1b-it-q8_0", quant: Q8_0, family: gemma3-1b, container: ollama}
+  # llama-server serves the single GGUF it was started with (k8s/llama-server.yaml); "model" is informative.
+  - {name: qwen2.5-1.5b-q4-llamacpp, engine: llama.cpp, base_url: "http://llama-server:8080",
+     model: "bartowski/Qwen2.5-1.5B-Instruct-GGUF:Q4_K_M", quant: Q4_K_M, family: qwen2.5-1.5b,
+     container: llama-server}

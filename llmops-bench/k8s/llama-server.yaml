@@ -1,0 +1,71 @@
+# llama.cpp's llama-server: downloads the GGUF from Hugging Face on first start (~1 GB, cached on the PVC)
+# and exposes an OpenAI-compatible API plus native Prometheus metrics (--metrics).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: llama-cache
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 3Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: llama-server
+  labels: {app: llama-server}
+spec:
+  replicas: 1
+  progressDeadlineSeconds: 3600
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: llama-server}
+  template:
+    metadata:
+      labels: {app: llama-server}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: /metrics
+    spec:
+      containers:
+        - name: llama-server
+          image: ghcr.io/ggml-org/llama.cpp:server
+          args:
+            - -hf
+            - bartowski/Qwen2.5-1.5B-Instruct-GGUF:Q4_K_M
+            - --host
+            - 0.0.0.0
+            - --port
+            - "8080"
+            - --ctx-size
+            - "4096"
+            - --parallel
+            - "1"
+            - --metrics
+          env:
+            - {name: LLAMA_CACHE, value: /models}
+          ports:
+            - {name: http, containerPort: 8080}
+          volumeMounts:
+            - {name: cache, mountPath: /models}
+          resources:
+            requests: {cpu: 500m, memory: 512Mi}
+            limits: {memory: 2Gi}
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 10
+            failureThreshold: 90   # first start downloads the model
+      volumes:
+        - name: cache
+          persistentVolumeClaim: {claimName: llama-cache}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: llama-server
+spec:
+  selector: {app: llama-server}
+  ports:
+    - {name: http, port: 8080, targetPort: http}

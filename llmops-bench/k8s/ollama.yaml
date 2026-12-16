@@ -1,0 +1,56 @@
+# Ollama: one model in RAM at a time, unloaded 1 min after its last request,
+# so the benchmark swaps models without running out of memory on an 8 GB laptop.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ollama-models
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 10Gi   # 6 models x 0.8-1.7 GB
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ollama
+  labels: {app: ollama}
+spec:
+  replicas: 1
+  progressDeadlineSeconds: 3600
+  strategy: {type: Recreate}   # RWO volume: never two pods at once
+  selector:
+    matchLabels: {app: ollama}
+  template:
+    metadata:
+      labels: {app: ollama}
+    spec:
+      containers:
+        - name: ollama
+          image: ollama/ollama:latest
+          ports:
+            - {name: http, containerPort: 11434}
+          env:
+            - {name: OLLAMA_MAX_LOADED_MODELS, value: "1"}
+            - {name: OLLAMA_NUM_PARALLEL, value: "1"}
+            - {name: OLLAMA_KEEP_ALIVE, value: "1m"}
+          volumeMounts:
+            - {name: models, mountPath: /root/.ollama}
+          resources:
+            requests: {cpu: 500m, memory: 512Mi}
+            limits: {memory: 3Gi}
+          readinessProbe:
+            httpGet: {path: /, port: http}
+            periodSeconds: 5
+      volumes:
+        - name: models
+          persistentVolumeClaim: {claimName: ollama-models}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ollama
+spec:
+  selector: {app: ollama}
+  ports:
+    - {name: http, port: 11434, targetPort: http}

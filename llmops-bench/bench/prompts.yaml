@@ -1,0 +1,53 @@
+# Short prompts with checkable answers. Keyword syntax: "a|b" = either, "re:<regex>" = regex.
+# Keyword scoring is crude but deterministic and free: good enough to rank 1B models against each other.
+- id: guacamole
+  prompt: What is the main ingredient of guacamole? Answer in one sentence.
+  keywords: [avocado]
+- id: celsius
+  prompt: Convert 200 degrees Celsius to Fahrenheit. Give the number.
+  keywords: ["392"]
+- id: bread-gas
+  prompt: Which gas makes bread dough rise?
+  keywords: [carbon dioxide|co2]
+- id: risotto-rice
+  prompt: Name one Italian rice variety used for risotto.
+  keywords: [arborio|carnaroli|vialone]
+- id: extract-json
+  prompt: >-
+    Extract the ingredients from this sentence as a JSON list of strings, nothing else:
+    "Fry two onions and a garlic clove, then add 400 g of chopped tomatoes."
+  keywords: [onion, garlic, tomato, "re:\\["]
+- id: grams
+  prompt: How many grams are in 2.5 kilograms? Answer with the number only.
+  keywords: ["re:2[ ,.]?500"]
+- id: mise-en-place
+  prompt: What does "mise en place" mean in a kitchen? One sentence.
+  keywords: [prepar|organi|ready|in place]
+- id: summary
+  prompt: >-
+    Summarize in one sentence: "The soup was too salty, so I added a peeled potato and more water,
+    simmered it for 15 minutes and it tasted much better."
+  keywords: [salt, potato]
+- id: vitamin
+  prompt: Which vitamin are oranges best known for?
+  keywords: ["re:vitamin\\s*c\\b"]
+- id: tomato
+  prompt: Botanically, is a tomato a fruit or a vegetable? One word.
+  keywords: [fruit]
+- id: eggs-math
+  prompt: I have 7 eggs. A recipe needs 2 eggs per person. How many people can I fully serve? Number only.
+  keywords: ["re:\\b3\\b"]
+- id: translate-fr
+  prompt: "Translate to French: 'Preheat the oven to 180 degrees.'"
+  keywords: [four, "180"]
+- id: json-list
+  prompt: >-
+    Write a JSON array of objects with keys "name" and "quantity" for: 1 kg of flour and 6 eggs.
+    Output only JSON.
+  keywords: [flour, egg, "re:\"quantity\""]
+- id: roasting
+  prompt: "Which cooking method uses dry heat in an oven: braising, roasting or poaching? One word."
+  keywords: [roast]
+- id: double
+  prompt: A recipe uses 150 g of sugar for 4 people. How much sugar for 8 people?
+  keywords: ["300"]

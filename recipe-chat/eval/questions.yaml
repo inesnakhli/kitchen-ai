@@ -1,0 +1,37 @@
+# Each question has one expected recipe in data/sample/recipes.md and keywords a good answer contains.
+- question: What can I cook with courgettes and feta?
+  expected: Courgette and feta frittata
+  keywords: [frittata, egg]
+- question: I have chicken thighs and rice, any one-pot idea?
+  expected: One-pot chicken and rice
+  keywords: [chicken, rice]
+- question: A vegan curry with chickpeas?
+  expected: Chickpea, spinach and coconut curry
+  keywords: [chickpea, coconut]
+- question: Quick dinner with salmon and potatoes
+  expected: Salmon and potato traybake
+  keywords: [salmon, potato]
+- question: Something spicy with minced beef and kidney beans
+  expected: Beef and bean chili
+  keywords: [chili, bean]
+- question: Pasta with just eggs, garlic and parmesan
+  expected: Garlic parmesan egg pasta
+  keywords: [pasta, parmesan]
+- question: How do I use leftover rice and frozen peas?
+  expected: Egg fried rice with peas
+  keywords: [fried rice, pea]
+- question: Dinner idea with tofu and pak choi
+  expected: Tofu noodle stir-fry with pak choi
+  keywords: [tofu, noodle]
+- question: Comforting dish with mushrooms and sausages
+  expected: Mushroom and sausage risotto
+  keywords: [risotto, mushroom]
+- question: Soup with leeks and potatoes
+  expected: Leek and potato soup
+  keywords: [leek, soup]
+- question: Fresh salad with mozzarella, tomatoes and basil
+  expected: Caprese couscous salad
+  keywords: [mozzarella, couscous]
+- question: Lentil salad with halloumi
+  expected: Warm halloumi and lentil salad
+  keywords: [halloumi, lentil]
